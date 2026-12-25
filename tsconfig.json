@@ -1,31 +1,28 @@
-{  
-
-  "compileOnSave": true,
+{
   "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "node",
+    "lib": ["ES2020", "DOM"],
     "alwaysStrict": true,
-    "declaration": true,
-    "noEmitOnError": true,
+    "strict": true,
     "noImplicitAny": false,
     "noImplicitThis": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "declaration": true,
     "declarationMap": true,
-    "module": "CommonJS",
-    "target": "ES2015",
-    "outDir": "./lib",
-    "declarationDir": "./types",
-    "charset": "utf8",
-    "strict": true,
-    "pretty": true,
-    "removeComments": true,
     "sourceMap": true,
-    "typeRoots": [
-        "node_modules/@types"
-     ]
+    "noEmit": true,
+    "pretty": true,
+    "removeComments": true
   },
   "include": [
     "src/**/*"
   ],
   "exclude": [
     "__tests__",
+    "dist",
     "example",
     "lib",
     "r_n_d",

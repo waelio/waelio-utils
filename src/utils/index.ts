@@ -1,55 +1,148 @@
-export * from './is_array';
-export * from './is_function';
-export * from './is_number';
-export * from './is_object';
-export * from './is_string';
-export * from './is_valid';
-export * from './a_or_an';
-export * from './calculate_clock_drift';
-export * from './camel_to_snake';
-export * from './chunk';
-export * from './clean_response';
-export * from './decrypt';
-export * from './encrypt';
-export * from './deep_clone';
-export * from './factorial';
-export * from './is_prime';
-export * from './fibonacci';
-export * from './fibonacci_sequence';
-export * from './equals';
-export * from './generate_id';
-export * from './get';
-export * from './hide_random';
-export * from './json_to_query_string';
-export * from './omit';
-export * from './notify_me';
-export * from './pick';
-export * from './query_string_to_json';
-export * from './repeat';
-export * from './reset_string';
-export * from './rotate';
-export * from './rotate_counter_clockwise';
-export * from './sum_of';
-export * from './snake_to_camel';
-export * from './sieve_of_eratosthenes';
-export * from './sniff_id';
-export * from './transpose';
-export * from './to';
-export * from './to_base_64';
-export * from './re_parse_string';
-export * from './reactive';
-export * from './rotate_array';
-export * from './trickle';
+import { isArray } from './is_array';
+import { isFunction } from './is_function';
+import { isNumber } from './is_number';
+import { isObject } from './is_object';
+import { isString } from './is_string';
+import { isValid } from './is_valid';
+import { a_or_an } from './a_or_an';
+import { calculateClockDrift } from './calculate_clock_drift';
+import { camelToSnake } from './camel_to_snake';
+import { chunk } from './chunk';
+import { cleanResponse } from './clean_response';
+import { decrypt } from './decrypt';
+import { deepClone } from './deep_clone';
+import { encrypt } from './encrypt';
+import { equals } from './equals';
+import { factorial } from './factorial';
+import { fibonacci } from './fibonacci';
+import { fibonacciSequence } from './fibonacci_sequence';
+import { generateId } from './generate_id';
+import { get } from './get';
+import { hideRandom } from './hide_random';
+import { isPrime } from './is_prime';
+import { jsonToQueryString } from './json_to_query_string';
+import { notifyMe } from './notify_me';
+import { omit } from './omit';
+import { pick } from './pick';
+import { queryStringToJson } from './query_string_to_json';
+import { reParseString } from './re_parse_string';
+import { Dep, reactive, watcher } from './reactive';
+import { repeat } from './repeat';
+import { resetString } from './reset_string';
+import { rotate } from './rotate';
+import { rotateArray } from './rotate_array';
+import { rotateCounterClockwise } from './rotate_counter_clockwise';
+import { sieveOfEratosthenes } from './sieve_of_eratosthenes';
+import { snakeToCamel } from './snake_to_camel';
+import { sniffId } from './sniff_id';
+import { sumOf } from './sum_of';
+import { to } from './to';
+import { toBase64 } from './to_base_64';
+import { transpose } from './transpose';
+import { trickle_first_stage, trickle_second_stage } from './trickle';
 
-import * as utils from '.';
+export {
+  isArray,
+  isFunction,
+  isNumber,
+  isObject,
+  isString,
+  isValid,
+  a_or_an,
+  calculateClockDrift,
+  camelToSnake,
+  chunk,
+  cleanResponse,
+  decrypt,
+  deepClone,
+  encrypt,
+  equals,
+  factorial,
+  fibonacci,
+  fibonacciSequence,
+  generateId,
+  get,
+  hideRandom,
+  isPrime,
+  jsonToQueryString,
+  notifyMe,
+  omit,
+  pick,
+  queryStringToJson,
+  reParseString,
+  Dep,
+  reactive,
+  watcher,
+  repeat,
+  resetString,
+  rotate,
+  rotateArray,
+  rotateCounterClockwise,
+  sieveOfEratosthenes,
+  snakeToCamel,
+  sniffId,
+  sumOf,
+  to,
+  toBase64,
+  transpose,
+  trickle_first_stage,
+  trickle_second_stage,
+};
 
-export const WaelioUtils = { ...utils };
+export type { equalsPayloadType } from './equals';
+export type { NotifyPayload } from './notify_me';
+export type { Digit, Row } from './trickle';
+
+export const WaelioUtils = {
+  isArray,
+  isFunction,
+  isNumber,
+  isObject,
+  isString,
+  isValid,
+  a_or_an,
+  calculateClockDrift,
+  camelToSnake,
+  chunk,
+  cleanResponse,
+  decrypt,
+  deepClone,
+  encrypt,
+  equals,
+  factorial,
+  fibonacci,
+  fibonacciSequence,
+  generateId,
+  get,
+  hideRandom,
+  isPrime,
+  jsonToQueryString,
+  notifyMe,
+  omit,
+  pick,
+  queryStringToJson,
+  reParseString,
+  Dep,
+  reactive,
+  watcher,
+  repeat,
+  resetString,
+  rotate,
+  rotateArray,
+  rotateCounterClockwise,
+  sieveOfEratosthenes,
+  snakeToCamel,
+  sniffId,
+  sumOf,
+  to,
+  toBase64,
+  transpose,
+  trickle_first_stage,
+  trickle_second_stage,
+};
 
 export namespace WaelioTools {
-  // Use a mapped type alias instead of an interface (mapped types aren't allowed in interfaces)
-  export type Utils = {
-    [K in keyof typeof utils]: (typeof utils)[K];
-  };
+  export type Utils = typeof WaelioUtils;
 }
 
 export default WaelioUtils;

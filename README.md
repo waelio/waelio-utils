@@ -135,20 +135,27 @@ yarn add -S waelio-utils
 
 OR
 
-In browser:
+In browser (IIFE global bundle):
 
 ```html
-<script src="https://unpkg.com/waelio-utils@latest/lib/waelioUtils.js"></script>
+<script src="https://unpkg.com/waelio-utils@latest/dist/waelio-utils.global.js"></script>
+<script>
+  console.log(window.WaelioUtils._camelToSnake('helloWorld'));
+</script>
 ```
 
-Or in terminal add indvidual packagees
+Or import in ESM / CommonJS / Subpaths (Node.js 18+, Browsers, Deno, Bun, Cloudflare Workers, React Native):
 
 ```javascript
-// ES6
-import { _snakeToCamel, _notifyMe } from 'waelio-utils';
+// ESM (tree-shakable, zero dependencies)
+import { _snakeToCamel, deepClone } from 'waelio-utils';
 
-// NodeJS
-const { _snakeToCamel, _notifyMe } = require('waelio-utils');
+// Dedicated subpath exports
+import { encrypt, decrypt } from 'waelio-utils/crypto';
+import { notifyMe } from 'waelio-utils/browser';
+
+// CommonJS
+const { _snakeToCamel } = require('waelio-utils');
 ```
 
 #
@@ -627,43 +634,35 @@ a_or_an(payload3); // an
 
 # encrypt
 
-## Possible payloads `string`, `object` & `array` , `number`
+Zero-dependency authenticated encryption using the standard Web Crypto API (`AES-256-GCM` with `PBKDF2-SHA256` and a fresh random salt & IV per call). Works across Browsers, Node.js 18+, Deno, Bun, and Edge Workers.
 
-### \_encrypt: `_encrypt(payload, salt?)`
+## Possible payloads `string`, `object`, `array`, `number`
 
-If **_`salt`_** is not provided it will revert to the string `"salt"` as the default **_`salt`_**.
+### `await encrypt(payload, secret?)` / `await _encrypt(payload, secret?)`
 
-#### <hr />
+If `secret` is not provided it defaults to `"secret"`.
 
 # decrypt
 
-### \_decrypt: `_decrypt(payload, salt)`
+### `await decrypt(ciphertext, secret?)` / `await _decrypt(ciphertext, secret?)`
 
-If **_`salt`_** is not provided and `asFunction` is `false` it will revert to the string `"salt"` as the default **_`salt`_**
-
-#### <hr />
-
-#### \_decrypt: `_decrypt(payload, salt?)`
-
-#### <hr />
+Decrypts a payload produced by `encrypt()`. Returns parsed JSON for objects/arrays, plain strings for primitives, or the original `ciphertext` if decryption fails (wrong secret or tampered data).
 
 ### Example
 
 ```js
-import { _encrypt, _decrypt, _generateId, _equal } from 'waelio-utils';
+import { encrypt, decrypt } from 'waelio-utils/crypto';
+import { _generateId } from 'waelio-utils';
 
-const salt = generateId(); // "g9rlygzjd"
+const secret = _generateId(); // e.g. "g9rlygzjd"
 const payload1 = 'What ever you want';
 const payload2 = { message: 'What ever you want' };
 
-const encrypted1 = _encrypt(payload1);
-const decrypted2 = _decrypt(encrypted1); // "What ever you want"
+const encrypted1 = await encrypt(payload1);
+const decrypted1 = await decrypt(encrypted1); // "What ever you want"
 
-const encrypted2 = _encrypt(payload2, salt);
-const decrypted3 = _decrypt(encrypted2, salt); // {"message":"What ever you want"}
-
-// Test
-const dblCheck = _equal(payload2, JSON.parse(decrypted2)); // true
+const encrypted2 = await encrypt(payload2, secret);
+const decrypted2 = await decrypt(encrypted2, secret); // { message: "What ever you want" }
 ```
 
 #

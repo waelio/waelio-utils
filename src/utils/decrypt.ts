@@ -1,59 +1,65 @@
+import { base64ToBytes, bytesToUtf8 } from '../helpers/base64';
+import {
+  CRYPTO_VERSION,
+  GCM_TAG_LENGTH,
+  IV_LENGTH,
+  SALT_LENGTH,
+  deriveAesGcmKey,
+  getWebCrypto,
+} from '../helpers/webCrypto';
 import { isValid } from './is_valid';
-import * as CryptoJS from 'crypto-js';
+
+const MIN_ENVELOPE_BYTES = 1 + SALT_LENGTH + IV_LENGTH + GCM_TAG_LENGTH;
 
 /**
- * Securely decrypts a payload.
+ * Decrypts a Base64-encoded AES-256-GCM payload produced by `encrypt()`.
  *
- * @param ciphertext The encrypted string to decrypt.
- * @param secret The secret passphrase used for encryption.
- * @returns The original data (string, object, etc.), or the ciphertext if decryption fails.
+ * @param ciphertext The encrypted Base64 string to decrypt.
+ * @param secret The secret passphrase used during encryption (defaults to `'secret'`).
+ * @returns The decrypted value (parsed JSON if object/array, otherwise string), or the original `ciphertext` if decryption fails.
  */
-export const decrypt = (ciphertext: string, secret = 'secret') => {
-  if (!isValid(ciphertext)) return ciphertext;
+export const decrypt = async <T = unknown>(ciphertext: string, secret = 'secret'): Promise<T | string> => {
+  if (!isValid(ciphertext) || typeof ciphertext !== 'string') return ciphertext;
 
   let originalText: string;
   try {
-    // Use the same salt and KDF parameters as in the encrypt function
-    const salt = CryptoJS.enc.Hex.parse('45576534684557653468455765346845');
-
-    const key = CryptoJS.PBKDF2(secret, salt, {
-      keySize: 256 / 32,
-      iterations: 1000,
-    });
-
-    const bytes = CryptoJS.AES.decrypt(ciphertext, key, {
-      iv: salt,
-      padding: CryptoJS.pad.Pkcs7,
-      mode: CryptoJS.mode.CBC,
-    });
-
-    originalText = bytes.toString(CryptoJS.enc.Utf8);
-
-    // Heuristic: If decryption yields an empty string, distinguish between
-    // (a) a legitimately encrypted empty string and (b) a decryption failure
-    if (originalText === '') {
-      const emptyCipher = CryptoJS.AES.encrypt('', key, {
-        iv: salt,
-        padding: CryptoJS.pad.Pkcs7,
-        mode: CryptoJS.mode.CBC,
-      }).toString();
-      if (ciphertext !== emptyCipher) {
-        return ciphertext; // Treat as failure; return original input
-      }
+    const bytes = base64ToBytes(ciphertext);
+    if (bytes.byteLength < MIN_ENVELOPE_BYTES || bytes[0] !== CRYPTO_VERSION) {
+      return ciphertext;
     }
-  } catch (_) {
-    // This can happen if the ciphertext is malformed or the secret is wrong.
+
+    const saltOffset = 1;
+    const ivOffset = saltOffset + SALT_LENGTH;
+    const dataOffset = ivOffset + IV_LENGTH;
+
+    const salt = new Uint8Array(new ArrayBuffer(SALT_LENGTH));
+    salt.set(bytes.subarray(saltOffset, ivOffset));
+
+    const iv = new Uint8Array(new ArrayBuffer(IV_LENGTH));
+    iv.set(bytes.subarray(ivOffset, dataOffset));
+
+    const encryptedData = new Uint8Array(new ArrayBuffer(bytes.byteLength - dataOffset));
+    encryptedData.set(bytes.subarray(dataOffset));
+
+    const cryptoObj = getWebCrypto();
+    const key = await deriveAesGcmKey(cryptoObj, secret, salt, ['decrypt']);
+
+    const decryptedBuffer = await cryptoObj.subtle.decrypt(
+      { name: 'AES-GCM', iv: iv as BufferSource },
+      key,
+      encryptedData as BufferSource,
+    );
+    originalText = bytesToUtf8(new Uint8Array(decryptedBuffer));
+  } catch {
     return ciphertext;
   }
 
   try {
-    // Parse only if it looks like a JSON object/array; leave strings/numbers/booleans as-is
     const trimmed = originalText.trim();
     const looksLikeJSON =
       (trimmed.startsWith('{') && trimmed.endsWith('}')) || (trimmed.startsWith('[') && trimmed.endsWith(']'));
-    return looksLikeJSON ? JSON.parse(originalText) : originalText;
-  } catch (e) {
-    // ...but if that fails, it was just a plain string, so return it.
+    return looksLikeJSON ? (JSON.parse(originalText) as T) : originalText;
+  } catch {
     return originalText;
   }
 };

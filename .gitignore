@@ -1,5 +1,8 @@
 node_modules
+/dist
 /lib
+.DS_Store
+tsconfig.tsbuildinfo
 .env
 .ignore*
 .npmrc

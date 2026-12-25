@@ -1,6 +1,6 @@
 {
   "name": "waelio-utils",
-  "version": "5.0.9",
+  "version": "6.0.0",
   "description": "Universal, zero-dependency helper utilities for Browsers, Node.js, Deno, Bun, Edge Workers, and React Native",
   "homepage": "https://github.com/waelio/waelio-utils#index",
   "keywords": [
